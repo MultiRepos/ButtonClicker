@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Google-Blue Ripple Clicker</title>
+<style>
+  /* ---------- Google blue palette ---------- */
+  :root{
+    --primary:#1a73e8;              /* Google blue */
+    --on-primary:#FFFFFF;
+    --ripple-color:rgba(255,255,255,.38);
+  }
+  /* ---------- Reset ---------- */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;}
+  body{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    background:#F3EDF7;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  /* ---------- Scoreboard ---------- */
+  #score{
+    font-size:3.5rem;
+    font-weight:300;
+    color:#1D1B20;
+    margin-bottom:2rem;
+  }
+  /* ---------- Material button ---------- */
+  .material-btn{
+    position:relative;
+    overflow:hidden;
+    border:none;
+    outline:none;
+    padding:1.2rem 3.2rem;
+    font-size:1.25rem;
+    font-weight:500;
+    letter-spacing:.01em;
+    color:var(--on-primary);
+    background:var(--primary);
+    border-radius:28px;
+    cursor:pointer;
+    box-shadow:0 4px 14px 0 rgba(26,115,232,.35);
+    transition:box-shadow .2s;
+  }
+  .material-btn:active{box-shadow:0 6px 20px 0 rgba(26,115,232,.55);}
+  /* ---------- Ripple ---------- */
+  .ripple{
+    position:absolute;
+    border-radius:50%;
+    transform:scale(0);
+    background:var(--ripple-color);
+    opacity:1;
+    animation:ripple .6s linear;
+  }
+  @keyframes ripple{
+    to{transform:scale(4);opacity:0;}
+  }
+</style>
+</head>
+<body>
+
+<div id="score">0</div>
+<button id="clicker" class="material-btn">TAP ME</button>
+
+<script>
+  let count = 0;
+  const score = document.getElementById('score');
+  const btn   = document.getElementById('clicker');
+
+  btn.addEventListener('click', function (e) {
+    // 1. Update score
+    count++;
+    score.textContent = count;
+
+    // 2. Create ripple
+    const ripple = document.createElement('span');
+    ripple.classList.add('ripple');
+
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = e.clientX - rect.left - size / 2;
+    const y = e.clientY - rect.top  - size / 2;
+
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left  = x + 'px';
+    ripple.style.top   = y + 'px';
+
+    this.appendChild(ripple);
+
+    // 3. Clean-up after animation
+    ripple.addEventListener('animationend', () => ripple.remove());
+  });
+</script>
+</body>
+</html>
